@@ -1,10 +1,13 @@
 #!/command/with-contenv bashio
 # shellcheck shell=bash
 # ==============================================================================
-# Home Assistant Community Add-on: Tautulli
-# Runs the Home Assistant Ingress reverse proxy
+# Home Assistant Community App: Tautulli
+# Runs the NGINX daemon
 # ==============================================================================
-bashio::net.wait_for 8182 localhost 300
-bashio::log.info "Starting Ingress proxy..."
-mkdir -p /var/log/nginx
-exec nginx -c /run/tautulli-nginx.conf -g "daemon off;"
+
+# Wait for Tautulli to become available. Upgrading a large database can take a
+# while.
+bashio::net.wait_for 8181 127.0.0.1 900
+
+bashio::log.info "Starting NGINX..."
+exec nginx

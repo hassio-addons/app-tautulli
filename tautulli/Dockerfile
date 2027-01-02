@@ -1,10 +1,10 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/debian-base:9.3.0
+ARG BUILD_FROM=ghcr.io/hassio-addons/debian-base:9.7.0
 # hadolint ignore=DL3006
 FROM ${BUILD_FROM}
 
 ENV \
-  PIP_BREAK_SYSTEM_PACKAGES=1 \
-  TAUTULLI_VERSION="v2.17.2"
+    PIP_BREAK_SYSTEM_PACKAGES=1 \
+    TAUTULLI_VERSION="v2.19.2"
 
 # Set shell
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -16,43 +16,36 @@ WORKDIR /opt
 COPY requirements.txt /tmp/
 
 # Setup base
-ARG BUILD_ARCH=amd64
 RUN \
-  apt-get update \
-  && apt-get install -y --no-install-recommends \
-    build-essential=12.12 \
-    git=1:2.47.3-0+deb13u1 \
-    nginx-full=1.26.3-3+deb13u7 \
-    openssl=3.5.6-1~deb13u2 \
-    python3-dev=3.13.5-1 \
-    python3-pip=25.1.1+dfsg-1 \
-    python3=3.13.5-1 \
-  \
-  && python3 -m pip install \
-    --no-cache-dir \
-    --prefer-binary \
-    --extra-index-url "https://www.piwheels.org/simple" \
-    -r /tmp/requirements.txt \
-  \
-  && git clone --branch "${TAUTULLI_VERSION}" --depth=1 \
-    https://github.com/Tautulli/Tautulli.git /opt \
-  \
-  && find /usr/local \
-    \( -type d -a -name test -o -name tests -o -name '__pycache__' \) \
-    -o \( -type f -a -name '*.pyc' -o -name '*.pyo' \) \
-    -exec rm -rf '{}' + \
-  \
-  && apt-get purge -y --auto-remove \
-    build-essential \
-    git \
-    python3-dev \
-    python3-pip \
-  \
-  && rm -fr \
-    /opt/{.git,.github,init-scripts} \
-    /tmp/* \
-    /var/{cache,log}/* \
-    /var/lib/apt/lists/*
+    apt-get update \
+    && apt-get install -y --no-install-recommends \
+        git=1:2.47.3-0+deb13u1 \
+        nginx=1.26.3-3+deb13u12 \
+        python3-pip=25.1.1+dfsg-1 \
+        python3=3.13.5-1 \
+    \
+    && pip install \
+        --no-cache-dir \
+        --prefer-binary \
+        -r /tmp/requirements.txt \
+    \
+    && git clone --branch "${TAUTULLI_VERSION}" --depth=1 \
+        https://github.com/Tautulli/Tautulli.git /opt \
+    \
+    && find /usr/local \( \
+            \( -type d -a \( -name test -o -name tests -o -name '__pycache__' \) \) \
+            -o \( -type f -a \( -name '*.pyc' -o -name '*.pyo' \) \) \
+        \) -exec rm -rf '{}' + \
+    \
+    && apt-get purge -y --auto-remove \
+        git \
+        python3-pip \
+    \
+    && rm -fr \
+        /opt/{.git,.github,init-scripts} \
+        /tmp/* \
+        /var/{cache,log}/* \
+        /var/lib/apt/lists/*
 
 # Copy root filesystem
 COPY rootfs /
@@ -73,13 +66,13 @@ LABEL \
     io.hass.arch="${BUILD_ARCH}" \
     io.hass.type="addon" \
     io.hass.version=${BUILD_VERSION} \
-    maintainer="Franck Nijhof <frenck@addons.community>" \
+    maintainer="Franck Nijhof <opensource@frenck.dev>" \
     org.opencontainers.image.title="${BUILD_NAME}" \
     org.opencontainers.image.description="${BUILD_DESCRIPTION}" \
-    org.opencontainers.image.vendor="Home Assistant Community Add-ons" \
-    org.opencontainers.image.authors="Franck Nijhof <frenck@addons.community>" \
+    org.opencontainers.image.vendor="Home Assistant Community Apps" \
+    org.opencontainers.image.authors="Franck Nijhof <opensource@frenck.dev>" \
     org.opencontainers.image.licenses="MIT" \
-    org.opencontainers.image.url="https://addons.community" \
+    org.opencontainers.image.url="https://frenck.dev/home-assistant-apps" \
     org.opencontainers.image.source="https://github.com/${BUILD_REPOSITORY}" \
     org.opencontainers.image.documentation="https://github.com/${BUILD_REPOSITORY}/blob/main/README.md" \
     org.opencontainers.image.created=${BUILD_DATE} \
