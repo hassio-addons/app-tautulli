@@ -1,0 +1,46 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Home Assistant Community App: Tautulli
+# Configures NGINX for use with Tautulli
+# ==============================================================================
+declare root
+declare scheme="http"
+
+# Reads a setting that the user can change in the web interface of Tautulli
+get_setting() {
+    python3 -c '
+import sys
+
+sys.path.insert(0, "/opt/lib")
+from configobj import ConfigObj
+
+config = ConfigObj("/data/config.ini", encoding="utf-8")
+print(config.get("General", {}).get(sys.argv[1], ""))
+' "${1}"
+}
+
+# Always starts and ends with a slash, the same way Tautulli uses it
+root=$(get_setting 'http_root')
+root="${root#"${root%%[!/]*}"}"
+root="/${root%"${root##*[!/]}"}/"
+if [[ "${root}" == "//" ]]; then
+    root="/"
+fi
+
+# Tautulli falls back to HTTP when its certificate or key is missing
+if [[ "$(get_setting 'enable_https')" == "1" ]] \
+    && bashio::fs.file_exists "$(get_setting 'https_cert')" \
+    && bashio::fs.file_exists "$(get_setting 'https_key')"; then
+    scheme="https"
+fi
+
+# Generate Ingress configuration
+bashio::var.json \
+    interface "$(bashio::app.ip_address)" \
+    port "^$(bashio::app.ingress_port)" \
+    root "${root}" \
+    scheme "${scheme}" \
+    | tempio \
+        -template /etc/nginx/templates/ingress.gtpl \
+        -out /etc/nginx/servers/ingress.conf

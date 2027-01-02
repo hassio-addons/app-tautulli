@@ -20,6 +20,7 @@ RUN \
     apt-get update \
     && apt-get install -y --no-install-recommends \
         git=1:2.47.3-0+deb13u1 \
+        nginx=1.26.3-3+deb13u12 \
         python3-pip=25.1.1+dfsg-1 \
         python3=3.13.5-1 \
     \
